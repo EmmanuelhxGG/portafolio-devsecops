@@ -2,7 +2,29 @@
 
 from flask import Flask, render_template_string, request
 
+from prometheus_client import Counter, make_wsgi_app
+from werkzeug.middleware.dispatcher import DispatcherMiddleware
+
 app = Flask(__name__)
+app.wsgi_app = DispatcherMiddleware(
+    app.wsgi_app, {"/metrics": make_wsgi_app()}
+)
+
+REQUESTS = Counter(
+    "app_requests_total",
+    "Peticiones HTTP atendidas por Flask",
+    ["method", "endpoint", "status"],
+)
+
+@app.after_request
+def count_requests(response):
+    """Registra las peticiones sin guardar nombres ni datos del usuario."""
+    REQUESTS.labels(
+        request.method,
+        request.endpoint or "unknown",
+        str(response.status_code),
+    ).inc()
+    return response
 
 
 @app.get("/")
