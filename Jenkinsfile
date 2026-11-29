@@ -34,6 +34,24 @@ pipeline {
             }
         }
 
+        
+        stage('Generate Documentation') {
+            steps {
+                sh 'doxygen Doxyfile'
+            }
+        }
+        stage('Version Control') {
+            steps {
+                sh '''
+                    git add docs/html
+                    if ! git diff --cached --quiet; then
+                        git -c user.name="Jenkins"                             -c user.email="jenkins@localhost"                             commit -m "docs: genera documentación build ${BUILD_NUMBER}"
+                    fi
+                    git rev-parse HEAD > docs/documentation-commit.txt
+                '''
+                archiveArtifacts artifacts: 'docs/**', fingerprint: true
+            }
+        }
         stage('Deploy') {
             steps {
                 sh '''

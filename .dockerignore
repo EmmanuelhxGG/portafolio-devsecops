@@ -5,3 +5,9 @@ __pycache__
 .pytest_cache
 .env
 .env.*
+
+.dependency-check-data/
+.dependency-check-packages/
+.scannerwork/
+docs/
+reports/
