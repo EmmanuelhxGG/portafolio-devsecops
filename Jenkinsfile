@@ -75,5 +75,15 @@ pipeline {
                 }
             }
         }
+        stage('ZAP pasivo') {
+            steps {
+                sh 'sh ci/zap-pasivo.sh'
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'reports/zap-ci/*', allowEmptyArchive: true, fingerprint: true
+                }
+            }
+        }
     }
 }
