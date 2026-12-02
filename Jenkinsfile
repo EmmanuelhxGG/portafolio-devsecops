@@ -35,6 +35,28 @@ pipeline {
         }
 
         
+        stage('Dependency-Check') {
+            steps {
+                sh 'sh ci/revision-seguridad.sh dependencias'
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'reports/dependency-check-ci/*', allowEmptyArchive: true, fingerprint: true
+                }
+            }
+        }
+        stage('SonarQube') {
+            steps {
+                withCredentials([string(credentialsId: 'sonarqube-ci-token', variable: 'SONAR_TOKEN')]) {
+                    sh 'sh ci/revision-seguridad.sh sonar'
+                }
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'reports/sonar-ci/report-task.txt', allowEmptyArchive: true, fingerprint: true
+                }
+            }
+        }
         stage('Generate Documentation') {
             steps {
                 sh 'doxygen Doxyfile'
